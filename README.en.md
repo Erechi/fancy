@@ -41,8 +41,7 @@ A regular Telegram Wallet address is 48 random characters. Fancy finds one that 
 | Mode | Example |
 |---|---|
 | At the end | `UQDJX1JURnv_PXgFgqZ9C8MCWxHq-nYOKVb_wsd1xcjb`**`GRAM`** |
-| At the start | `UQ`**`Dog`**`A9SZk1kl0Xaj_f6BnzJ3IeccFPlHSd29e2Ug1HG…` |
-| Start + end | `UQ`**`Dog`**`…`**`GRAM`** |
+| Digits + end | `UQAJlhPcIbjWyI5zWuQNH2HFfmKFo9Y9vQwT`**`4097`****`GRAM`** — 4 random digits before your text, much faster |
 | Any positions | `UQAJlhPcIbjWyI5zWuQN`**`DOOM`**`H2HFfmKFo9Y9vQwTwd8a`**`KING`** — up to 16 characters anywhere |
 
 - **Your GPU does the work** — hundreds of thousands of candidates per second via WebGPU, right in a browser tab. No suitable GPU? The CPU takes over (WebAssembly on all cores): slower, but works on any device.
@@ -55,7 +54,7 @@ A regular Telegram Wallet address is 48 random characters. Fancy finds one that 
 1. **On a computer:** download [**`Fancy.html`**](../../releases/latest/download/Fancy.html) and double-click it to open in a recent **Chrome** or **Edge**.
    **On a phone:** open [**erechi.github.io/fancy**](https://erechi.github.io/fancy/) in Chrome (Android) or Safari (iPhone, iOS 26+).
 2. Fancy checks your GPU and measures its speed (up to 30 s on first launch). No suitable GPU — it switches to the CPU by itself.
-3. Type your text: **at the end**, **at the start**, **both** — or pick **"Any positions"** and type characters straight into the address cells. The left card shows the expected wait right away.
+3. Type your text: **at the end**, **"Digits + end"** (your last characters with 4 random digits before them — thousands of times faster than fixing those 4 digits) — or pick **"Any positions"** and type characters straight into the address cells. The left card shows the expected wait right away.
 4. Press **"Start search"**. On a computer you can minimize the window; keep the tab open. On a phone keep the tab in front — the screen stays on by itself. You'll hear a signal when it's found.
 5. **"Set up the wallet"** → write down **all 24 words** in order, on paper.
 6. Send **0.1 GRAM** to the found address from any wallet and press **"Switch the key to my 24 words"**.

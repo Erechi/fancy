@@ -511,7 +511,12 @@ fn finish(gid: u32, t: array<vec2<u32>, 8>) {
     let g = (ci >> 2u) * 3u;
     let n = (ab[g] << 16u) | (ab[g + 1u] << 8u) | ab[g + 2u];
     let sx = (n >> (18u - 6u * (ci & 3u))) & 63u;
-    if (sx != P.patA[p >> 2u][p & 3u] && sx != P.patB[p >> 2u][p & 3u]) { return; }
+    let pa = P.patA[p >> 2u][p & 3u];
+    let pb = P.patB[p >> 2u][p & 3u];
+    if (pa >= 256u) {
+      // класс символов (цифры): диапазон [pa & 255, pb]
+      if (sx < (pa & 255u) || sx > pb) { return; }
+    } else if (sx != pa && sx != pb) { return; }
   }
 
   let slot = atomicAdd(&OUT.count, 1u);

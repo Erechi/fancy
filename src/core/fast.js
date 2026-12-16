@@ -201,10 +201,14 @@ export async function wordsToWallet(words, network = 'mainnet') {
 // ---------- Шаблон ----------
 // Два вида задания:
 //   job = { prefix: 'Dog', suffix: 'GRAM', caseInsensitive: true } — начало и/или конец, любая часть может быть пустой;
+//   job = { prefix: '', suffix: 'GRAM', digits: 4 } — перед концом стоят 4 любые цифры;
 //   job = { cells: [48 строк по символу или ''], caseInsensitive } — любые символы на любых позициях адреса.
 
 export const PATTERN_CHARS = /^[A-Za-z0-9_-]+$/;
 export const MAX_PART = 8;
+/** Режим «цифры + конец»: сколько случайных цифр стоит прямо перед вашими последними символами. */
+export const DIGITS_COUNT = 4;
+const DIGIT_ALTS = '0123456789'.split('');
 export const ADDR_LEN = 48;
 /** Сколько символов можно задать в режиме «любые позиции» (столько позиций проверяет шейдер). */
 export const MAX_FIXED = 16;
@@ -258,6 +262,10 @@ export function patternPositions(job) {
   }
   const p = job.prefix || '';
   const sfx = job.suffix || '';
+  if (job.digits) {
+    // любые цифры в DIGITS_COUNT позициях сразу перед концом-текстом
+    for (let i = 0; i < job.digits; i++) out.push({ index: 48 - sfx.length - job.digits + i, alts: DIGIT_ALTS });
+  }
   for (let i = 0; i < p.length; i++) push(p[i], 2 + i);
   for (let i = 0; i < sfx.length; i++) push(sfx[i], 48 - sfx.length + i);
   return out;

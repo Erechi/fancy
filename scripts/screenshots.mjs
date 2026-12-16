@@ -77,8 +77,8 @@ for (const lang of ['ru', 'en']) {
   await js(`document.getElementById('stop').click(); return 1`);
   await until(`document.getElementById('go')`);
 
-  // находка: два символа в конце — находится за доли секунды
-  await js(`document.querySelector('[data-seg="mode"] [data-v="suffix"]').click(); return 1`);
+  // находка: «Цифры + конец» с двумя символами — находится за несколько секунд
+  await js(`document.querySelector('[data-seg="mode"] [data-v="digits"]').click(); return 1`);
   await js(`const f = document.querySelector('[data-field="suffix"]'); f.value = 'Ok'; f.dispatchEvent(new Event('input')); return 1`);
   await sleep(300);
   await js(`document.getElementById('go').click(); return 1`);

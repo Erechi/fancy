@@ -302,6 +302,7 @@ table.wait td:not(:first-child) { font-weight: 650; }
 
 /* ---------- режим «любые позиции»: адрес клетками ---------- */
 .seg.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
+.seg.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); }
 .cells { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line-2); transition: border-color 0.15s, box-shadow 0.15s; }
 .cells:focus-within { border-color: rgba(185, 169, 255, 0.6); box-shadow: 0 0 0 4px rgba(155, 140, 255, 0.12); }
 .cgroup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }

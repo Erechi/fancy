@@ -4,6 +4,10 @@
 
 ## Русский
 
+### 1.3.0
+- Новый режим «Цифры + конец»: вы пишете последние символы адреса, а перед ними встают 4 любые цифры. Такой поиск в тысячи раз быстрее, чем с 4 заданными цифрами.
+- Убраны режимы «В начале» и «Начало + конец». Остались «В конце», «Цифры + конец» и «Любые позиции».
+
 ### 1.2.0
 - Выбор видеокарта или процессор (WebAssembly во всех ядрах): переключатель «Считать на: Видеокарте / Процессоре», автоматический переход на процессор, если видеокарта не работает.
 - Слабые телефоны: маленькие первые порции для видеокарты, повторная мягкая попытка при сбросе, понятный текст ошибки.
@@ -22,6 +26,10 @@
 - Первый выпуск: поиск красивого адреса Telegram Wallet на видеокарте прямо в браузере, оформление кошелька со сменой ключа.
 
 ## English
+
+### 1.3.0
+- New "Digits + end" mode: you type the last characters of the address and 4 random digits go right before them. Thousands of times faster than fixing those 4 digits.
+- Removed the "At the start" and "Start + end" modes. "At the end", "Digits + end" and "Any positions" remain.
 
 ### 1.2.0
 - Choose GPU or CPU (WebAssembly on all cores): "Compute on: GPU / CPU" switch, automatic CPU fallback when the GPU doesn't work.

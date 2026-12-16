@@ -157,8 +157,14 @@ function patternUniform(job) {
   const out = { len: pos.length, pos: new Uint32Array(16), a: new Uint32Array(16), b: new Uint32Array(16) };
   pos.forEach(({ index, alts }, i) => {
     out.pos[i] = index;
-    out.a[i] = B64URL.indexOf(alts[0]);
-    out.b[i] = B64URL.indexOf(alts[alts.length - 1]);
+    if (alts.length > 2) {
+      // класс символов (цифры): диапазон [lo, hi] в алфавите base64url, a = 256 | lo
+      out.a[i] = 256 | B64URL.indexOf(alts[0]);
+      out.b[i] = B64URL.indexOf(alts[alts.length - 1]);
+    } else {
+      out.a[i] = B64URL.indexOf(alts[0]);
+      out.b[i] = B64URL.indexOf(alts[alts.length - 1]);
+    }
   });
   return out;
 }

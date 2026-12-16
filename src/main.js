@@ -8,6 +8,7 @@ import {
   ADDR_LEN,
   MAX_FIXED,
   bytesToHex,
+  DIGITS_COUNT,
   makeMatcher,
   matchProbability,
   patternPositions,
@@ -78,6 +79,8 @@ const prefs = Object.assign(
   store.get(K_PREFS, {}),
 );
 // режим «любые позиции»: символ или '' для каждой из 48 позиций адреса
+// режимы «В начале» и «Начало + конец» убраны: остались «В конце», «Цифры + конец» и «Любые позиции»
+if (!['suffix', 'digits', 'cells'].includes(prefs.mode)) prefs.mode = 'suffix';
 if (!Array.isArray(prefs.cells) || prefs.cells.length !== ADDR_LEN) prefs.cells = Array(ADDR_LEN).fill('');
 
 const state = {
@@ -111,8 +114,9 @@ function currentJob() {
     return { cells: [...prefs.cells], caseInsensitive: prefs.caseInsensitive, network: prefs.network };
   }
   return {
-    prefix: prefs.mode === 'suffix' ? '' : prefs.prefix,
-    suffix: prefs.mode === 'prefix' ? '' : prefs.suffix,
+    prefix: '',
+    suffix: prefs.suffix,
+    ...(prefs.mode === 'digits' ? { digits: DIGITS_COUNT } : {}),
     caseInsensitive: prefs.caseInsensitive,
     network: prefs.network,
   };
@@ -124,7 +128,7 @@ function patternLabel(job) {
     const head = NETWORKS[job.network]?.testOnly ? '0Q' : 'UQ';
     return (head + job.cells.slice(2).map((c) => c || '·').join('')).replace(/·{3,}/g, '…');
   }
-  return `${job.prefix ? 'UQ' + job.prefix : ''}…${job.suffix || ''}`;
+  return `${job.prefix ? 'UQ' + job.prefix : ''}…${job.digits ? '#'.repeat(job.digits) : ''}${job.suffix || ''}`;
 }
 
 function fmtCompact(n) {
@@ -492,7 +496,7 @@ async function runHunt() {
         state.found.unshift({
           address,
           anchor: words,
-          ...(h.job.cells ? { cells: h.job.cells } : { prefix: h.job.prefix, suffix: h.job.suffix }),
+          ...(h.job.cells ? { cells: h.job.cells } : { prefix: h.job.prefix, suffix: h.job.suffix, ...(h.job.digits ? { digits: h.job.digits } : {}) }),
           caseInsensitive: h.job.caseInsensitive,
           network: h.job.network,
           createdAt: Date.now(),
@@ -758,7 +762,8 @@ function startShowcase() {
     } else {
       const pre = job.prefix || '';
       const suf = job.suffix || '';
-      addr = (head + pre + filler).slice(0, 48 - suf.length) + suf;
+      const dg = job.digits ? filler.replace(/[^0-9]/g, '0').slice(0, job.digits).padEnd(job.digits, '0') : '';
+      addr = (head + pre + filler).slice(0, 48 - suf.length - dg.length) + dg + suf;
     }
     const mark = job.cells ? cellMark() : -1;
     el.innerHTML = addrHtml(addr, job, '', mark);
@@ -894,10 +899,10 @@ function seg(name, options, value, disabled, cls = '') {
 function field(kind, disabled) {
   const v = kind === 'prefix' ? prefs.prefix : prefs.suffix;
   const head = NETWORKS[prefs.network].testOnly ? '0Q' : 'UQ';
-  const affixL = kind === 'prefix' ? head : '…';
+  const affixL = kind === 'prefix' ? head : prefs.mode === 'digits' ? '…' + '#'.repeat(DIGITS_COUNT) : '…';
   const affixR = kind === 'prefix' ? '…' : '';
   return `
-    <label class="label">${kind === 'prefix' ? t('atStart') : t('atEnd')}</label>
+    <label class="label">${kind === 'prefix' ? t('atStart') : prefs.mode === 'digits' ? t('digitsLabel') : t('atEnd')}</label>
     <div class="input-row">
       <span class="affix">${affixL}</span>
       <input data-field="${kind}" maxlength="${MAX_PART}" spellcheck="false" autocomplete="off" value="${esc(v)}" ${disabled ? 'disabled' : ''} />
@@ -1041,9 +1046,7 @@ function bindCells(el) {
 /** При первом переходе в «любые позиции» переносим туда текст из обычных полей. */
 function seedCells() {
   if (prefs.cells.some(Boolean)) return;
-  const pre = prefs.mode === 'suffix' ? '' : prefs.prefix;
-  const suf = prefs.mode === 'prefix' ? '' : prefs.suffix;
-  [...pre].forEach((c, i) => (prefs.cells[2 + i] = c));
+  const suf = prefs.suffix;
   [...suf].forEach((c, i) => (prefs.cells[ADDR_LEN - suf.length + i] = c));
 }
 
@@ -1057,21 +1060,18 @@ function renderSettings() {
   const h = state.hunt;
   const busy = !!h;
   const cellsMode = prefs.mode === 'cells';
-  const showPre = !cellsMode && prefs.mode !== 'suffix';
-  const showSuf = !cellsMode && prefs.mode !== 'prefix';
-  const chipKind = showSuf ? 'suffix' : 'prefix';
+  const showSuf = !cellsMode;
   const ready = canStart();
   const advOpen = el.querySelector('details.adv')?.open ?? false;
   el.innerHTML = `
     <div class="panel-title">${t('settings')}</div>
-    ${seg('mode', [['suffix', t('atEnd')], ['prefix', t('atStart')], ['both', t('both')], ['cells', t('anyPos')]], prefs.mode, busy, 'grid2')}
+    ${seg('mode', [['suffix', t('atEnd')], ['digits', t('digitsEnd')], ['cells', t('anyPos')]], prefs.mode, busy, 'grid3')}
     ${cellsMode ? cellsEditor(busy) : ''}
-    ${showPre ? field('prefix', busy) : ''}
     ${showSuf ? field('suffix', busy) : ''}
-    ${busy || cellsMode ? '' : `<div class="chips"><span class="chips-label">${t('popular')}</span>${CHIPS[chipKind].map((c) => `<button class="chip" data-chip="${c}">${c}</button>`).join('')}</div>`}
+    ${busy || cellsMode ? '' : `<div class="chips"><span class="chips-label">${t('popular')}</span>${CHIPS.suffix.map((c) => `<button class="chip" data-chip="${c}">${c}</button>`).join('')}</div>`}
     <label class="label">${t('caseLabel')}</label>
     ${seg('case', [[true, t('caseAny')], [false, t('caseExact')]], prefs.caseInsensitive, busy)}
-    ${busy ? '' : `<p class="note">${prefs.caseInsensitive ? t('hintAny') : t('hintExact')} ${cellsMode ? t('cellsHint', MAX_FIXED) : t('allowed')}</p>`}
+    ${busy ? '' : `<p class="note">${prefs.caseInsensitive ? t('hintAny') : t('hintExact')} ${cellsMode ? t('cellsHint', MAX_FIXED) : prefs.mode === 'digits' ? t('digitsHint', DIGITS_COUNT) : t('allowed')}</p>`}
     <div id="estimate"></div>
     <label class="label">${t('engineLabel')}</label>
     ${seg('engine', [['gpu', t('engineGpu')], ['cpu', t('engineCpu')]], useCpu() ? 'cpu' : 'gpu', busy || gpuFallback)}
@@ -1135,7 +1135,7 @@ function renderSettings() {
   });
   el.querySelectorAll('[data-chip]').forEach((b) => {
     b.onclick = () => {
-      prefs[chipKind] = b.dataset.chip;
+      prefs.suffix = b.dataset.chip;
       savePrefs();
       renderSettings();
       startShowcase();
